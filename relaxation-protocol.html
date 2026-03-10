@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocol for Relaxation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sand: #f5f0e8;
+    --warm: #ede5d4;
+    --bark: #4a3728;
+    --bark-light: #7a5c48;
+    --moss: #5c7a4a;
+    --moss-light: #7a9c68;
+    --sky: #e8f0f5;
+    --ink: #2a2018;
+    --gold: #c8a84b;
+    --cream: #faf7f2;
+  }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(200,168,75,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(92,122,74,0.06) 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    max-width: 600px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: var(--bark);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  header p {
+    margin-top: 0.6rem;
+    font-size: 0.78rem;
+    color: var(--bark-light);
+    letter-spacing: 0.05em;
+    font-weight: 300;
+  }
+
+  /* Day Selector */
+  .day-selector {
+    width: 100%;
+    max-width: 620px;
+    margin-bottom: 2rem;
+  }
+
+  .day-selector label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bark-light);
+    margin-bottom: 0.75rem;
+  }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+  }
+
+  .day-btn {
+    background: var(--warm);
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    padding: 0.6rem 0.3rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--bark);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+
+  .day-btn:hover {
+    background: var(--sand);
+    border-color: var(--gold);
+  }
+
+  .day-btn.active {
+    background: var(--bark);
+    color: var(--cream);
+    border-color: var(--bark);
+  }
+
+  /* Main card */
+  .card {
+    width: 100%;
+    max-width: 620px;
+    background: white;
+    border-radius: 16px;
+    padding: 2rem 2rem 1.5rem;
+    box-shadow: 0 2px 20px rgba(74,55,40,0.08), 0 0 0 1px rgba(74,55,40,0.06);
+    display: none;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .card.visible { display: flex; }
+
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .progress-bar-track {
+    flex: 1;
+    height: 4px;
+    background: var(--warm);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--moss-light));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    font-size: 0.7rem;
+    color: var(--bark-light);
+    white-space: nowrap;
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .task-number {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+
+  .task-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.25rem, 5vw, 1.45rem);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 3rem;
+  }
+
+  /* Timer */
+  .timer-wrap {
+    background: var(--sky);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .timer-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--bark);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .timer-display.running { color: var(--moss); }
+  .timer-display.done { color: var(--gold); }
+
+  .timer-controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .timer-btn {
+    background: white;
+    border: 1.5px solid var(--bark-light);
+    border-radius: 8px;
+    padding: 0.4rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--bark);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .timer-btn:hover { background: var(--warm); }
+  .timer-btn.primary { background: var(--bark); color: white; border-color: var(--bark); }
+  .timer-btn.primary:hover { background: var(--bark-light); }
+
+  /* Navigation */
+  .nav-area {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 0.85rem 1.25rem;
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.15s ease;
+  }
+
+  .nav-btn.back {
+    background: var(--warm);
+    color: var(--bark);
+    border-color: var(--warm);
+  }
+
+  .nav-btn.back:hover { border-color: var(--bark-light); }
+
+  .nav-btn.next {
+    background: var(--moss);
+    color: white;
+    border-color: var(--moss);
+    flex: 2;
+  }
+
+  .nav-btn.next:hover { background: var(--moss-light); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .complete-banner {
+    text-align: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--warm), var(--sky));
+    border-radius: 12px;
+  }
+
+  .complete-banner .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+  .complete-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--bark);
+    margin-bottom: 0.35rem;
+  }
+
+  .complete-banner p {
+    font-size: 0.75rem;
+    color: var(--bark-light);
+    line-height: 1.6;
+  }
+
+  .restart-btn {
+    margin-top: 1rem;
+    background: var(--bark);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.7rem 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.15s;
+  }
+  .restart-btn:hover { background: var(--bark-light); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Protocol for Relaxation</h1>
+  <p>Karen Overall</p>
+</header>
+
+<div class="day-selector">
+  <label>Select Day</label>
+  <div class="day-grid" id="dayGrid"></div>
+</div>
+
+<div class="card" id="mainCard">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-label" id="progressLabel"></div>
+  </div>
+
+  <div class="nav-area" id="navArea">
+    <button class="nav-btn back" id="backBtn" onclick="prevTask()">← Back</button>
+    <button class="nav-btn next" id="nextBtn" onclick="nextTask()">Next task →</button>
+  </div>
+
+  <div>
+    <div class="task-number" id="taskNumber"></div>
+    <div class="task-text" id="taskText"></div>
+  </div>
+
+  <div class="timer-wrap" id="timerWrap" style="display:none">
+    <div class="timer-display" id="timerDisplay">0:00</div>
+    <div class="timer-controls">
+      <button class="timer-btn primary" id="timerStartBtn" onclick="startTimer()">Start</button>
+      <button class="timer-btn" id="timerResetBtn" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+
+  <div class="complete-banner" id="completeBanner" style="display:none">
+    <div class="icon">🐾</div>
+    <h2>Day Complete!</h2>
+    <button class="restart-btn" onclick="restartDay()">Start Day Again</button>
+  </div>
+</div>
+
+<script>
+const DAYS = {
+  1: ["Sit for 5 seconds","Sit for 10 seconds","Sit while you take 1 step back and return","Sit while you take 2 steps back and return","Sit for 10 seconds","Sit while you take 1 step to the right and return","Sit while you take 1 step to the left and return","Sit for 10 seconds","Sit while you take 2 steps back and return","Sit while you take 2 steps to the right and return","Sit for 15 seconds","Sit while you take 2 steps to the left and return","Sit while you clap your hands softly once","Sit while you take 3 steps back and return","Sit while you count out loud to 10","Sit while you clap your hands softly once","Sit while you count out loud to 20","Sit while you take 3 steps to the right and return","Sit while you clap your hands softly twice","Sit for 3 seconds","Sit for 5 seconds","Sit while you take 1 step back and return","Sit for 3 seconds","Sit for 10 seconds","Sit for 5 seconds","Sit for 3 seconds"],
+  2: ["Sit for 10 seconds","Sit while you take 1 step back and return","Sit while you take 3 steps back and return","Sit for 10 seconds","Sit while you take 3 steps to the right and return","Sit while you take 3 steps to the left and return","Sit for 10 seconds","Sit while you take 3 steps to the right and clap your hands","Sit while you take 3 steps to the left and clap your hands","Sit for 5 seconds","Sit for 10 seconds","Sit while you walk one fourth of the way around the dog to the right","Sit while you take 4 steps back","Sit while you walk one fourth of the way around the dog to the left","Sit for 10 seconds","Sit while you take 5 steps back from the dog, clapping your hands, and return","Sit while you walk halfway around the dog to the right and return","Sit while you walk halfway around the dog to the left and return","Sit for 10 seconds","Sit while you jog quietly in place for 3 seconds","Sit while you jog quietly in place for 5 seconds","Sit while you jog quietly in place for 10 seconds","Sit for 10 seconds","Sit while you jog one fourth of the way around the dog to the right and return","Sit while you jog one fourth of the way around the dog to the left and return","Sit for 5 seconds","Sit for 10 seconds"],
+  3: ["Sit for 10 seconds","Sit for 15 seconds","Sit while you take 2 steps backward and return","Sit while you jog 5 steps backward from the dog and return","Sit while you walk halfway around the dog to the right and return","Sit while you walk halfway around the dog to the left and return","Sit while you take 10 steps backward and return","Sit for 15 seconds","Sit while you take 10 steps to the left and return","Sit while you take 10 steps to the right and return","Sit for 20 seconds","Sit while you walk halfway around the dog to the right, clapping your hands, and return","Sit for 20 seconds","Sit while you walk halfway around the dog to the left, clapping your hands, and return","Sit for 10 seconds","Sit while you jog 10 steps to the right and return","Sit while you jog 10 steps to the left and return","Sit while you jog in place for 10 seconds","Sit for 15 seconds","Sit while you jog in place for 20 seconds","Sit for 10 seconds","Sit while you jog backward 5 steps and return","Sit while you jog to the right 5 steps and return","Sit while you jog to the left 5 steps and return","Sit for 5 seconds while you clap your hands","Sit for 10 seconds while you clap your hands","Sit for 10 seconds","Sit for 5 seconds"],
+  4: ["Sit for 10 seconds","Sit while you jog backward 5 steps and return","Sit for 20 seconds","Sit while you jog halfway around the dog to the right and return","Sit while you jog halfway around the dog to the left and return","Sit while you move three fourths of the way around the dog to the right and return","Sit while you move three fourths of the way around the dog to the left and return","Sit while you jog backward 5 steps, clapping your hands, and return","Sit for 10 seconds","Sit while you clap your hands for 20 seconds","Sit while you move quickly backward 10 steps and return","Sit while you move quickly 15 steps backward and return","Sit for 20 seconds","Sit while you jog halfway around the dog to the right and return","Sit while you jog halfway around the dog to the left and return","Sit while you walk quickly 15 steps to the left and return","Sit while you walk quickly 15 steps to the right and return","Sit for 20 seconds","Sit while you move three fourths of the way around the dog to the right and return","Sit while you move three fourths of the way around the dog to the left and return","Sit while you walk all the way around the dog","Sit while you walk approximately 20 steps to an entrance and return","Sit while you walk approximately 20 steps to an entrance, clapping your hands, and return","Sit while you walk around the dog, quietly clapping your hands, and then return","Sit for 20 seconds","Sit while you jog quickly around the dog","Sit for 20 seconds","Sit for 10 seconds while you clap your hands"],
+  5: ["Sit for 5 seconds","Sit for 15 seconds","Sit while you walk quickly 15 steps to the right and return","Sit while you walk quickly 15 steps to the left and return","Sit while you walk approximately 20 steps to an entrance and return","Sit while you walk approximately 20 steps to an entrance, clapping your hands, and return","Sit for 20 seconds","Sit while you walk around the dog, clapping your hands","Sit for 20 seconds","Sit for 10 seconds","Sit while you walk quickly backward, clapping your hands, and return","Sit while you walk approximately 20 steps to an entrance and return","Sit while you walk approximately 20 steps to an entrance, clapping your hands, and return","Sit while you go to an entrance and just touch the doorknob or wall and return","Sit for 10 seconds","Sit while you walk quickly backward, clapping your hands, and return","Sit while you walk approximately 20 steps to an entrance and return","Sit while you walk approximately 20 steps to an entrance, clapping your hands, and return","Sit while you go to an entrance and just touch the doorknob or wall and return","Sit for 20 seconds","Sit while you walk approximately 20 steps to an entrance, clapping your hands, and return","Sit while you go to an entrance and just touch the doorknob or wall and return","Sit for 10 seconds","Sit while the doorknob is touched or you move into entryway and return","Sit for 10 seconds","Sit for 15 seconds while you clap your hands","Sit for 10 seconds while you jog in place","Sit for 5 seconds"],
+  6: ["Sit for 10 seconds","Sit for 20 seconds while you jog back and forth in front of the dog","Sit for 15 seconds","Sit while you walk approximately 20 steps to an entrance and return","Sit while you walk quickly backward, clapping your hands, and return","Sit while you go to an entrance and just touch the doorknob or wall and return","Sit for 20 seconds while jogging","Sit while you walk around the dog","Sit while you walk around the dog, clapping your hands","Sit for 15 seconds","Sit for 20 seconds","Sit for 30 seconds","Sit while you walk quickly backward, clapping your hands, and return","Sit while you go to an entrance and just touch the doorknob or wall and return","Sit while you open the door or go into the entranceway for 5 seconds and return","Sit while you open the door or go into the entranceway for 10 seconds and return","Sit for 30 seconds","Sit while you walk quickly backward, clapping your hands, and return","Sit while you go to an entrance and just touch the doorknob or wall and return","Sit for 10 seconds","Sit while you go through the door or the entranceway and return","Sit while you go through the door or the entranceway, clapping your hands, and return","Sit while you open the door or go through the entranceway for 10 seconds and return","Sit for 30 seconds","Sit while you disappear from view for 5 seconds and return","Sit for 20 seconds","Sit for 10 seconds while you clap your hands","Sit for 5 seconds"],
+  7: ["Sit for 10 seconds","Sit for 20 seconds while you clap your hands","Sit while you take 10 steps backward and return","Sit while you walk around the dog","Sit while you go through the door or the entranceway and then return","Sit while you go through the door or the entranceway, clapping your hands, and return","Sit while you open the door or go through the entranceway for 10 seconds and return","Sit for 30 seconds","Sit while you disappear from view for 5 seconds and return","Sit while you go through the door or the entranceway and return","Sit while you go through the door or the entranceway, clapping your hands, and return","Sit while you open the door or go through the entranceway for 10 seconds and return","Sit for 30 seconds","Sit while you disappear from view for 10 seconds and return","Sit while you disappear from view for 15 seconds and return","Sit for 10 seconds","Sit for 15 seconds","Sit for 5 seconds while you clap your hands","Sit while you jog in place for 10 seconds","Sit while you jog three fourths of the way to the right and return","Sit while you jog three fourths of the way to the left and return","Sit while you go through the door or the entranceway, clapping your hands, and return","Sit while you open the door or go through the entranceway for 10 seconds and return","Sit for 30 seconds","Sit while you disappear from view for 15 seconds and return","Sit for 10 seconds","Sit for 5 seconds"],
+  8: ["Sit for 10 seconds","Sit for 15 seconds while you jog and clap your hands","Sit while you back up 15 steps and return","Sit while you circle the dog and return","Sit while you disappear from view for 20 seconds and return","Sit while you disappear from view for 25 seconds and return","Sit for 5 seconds","Sit for 5 seconds while you sit in a chair (placed 5 feet from the dog)","Sit for 5 seconds","Sit for 15 seconds while you jog and clap your hands","Sit while you back up 15 steps and return","Sit while you circle the dog and return","Sit while you disappear from view for 20 seconds and return","Sit while you disappear from view for 30 seconds and return","Sit for 5 seconds","Sit while you circle the dog and return","Sit while you disappear from view for 20 seconds and return","Sit while you disappear from view for 25 seconds and return","Sit for 5 seconds while you sit in a chair near the dog","Sit while you disappear from view for 10 seconds, sit in a chair for 5 seconds, and return","Sit for 10 seconds","Sit for 20 seconds while you jog and clap your hands","Sit for 15 seconds while you run around the dog","Sit for 10 seconds","Sit for 5 seconds while you turn around","Sit for 5 seconds while you sit in a chair near the dog","Sit while you disappear from view for 10 seconds, sit in a chair for 5 seconds, and return","Sit for 10 seconds"],
+  9: ["Sit for 5 seconds","Sit for 10 seconds while you turn around","Sit for 5 seconds while you jog","Sit while you walk around the dog","Sit while you jog around the dog","Sit while you jog around the dog, clapping your hands","Sit while you jog twice around the dog","Sit for 10 seconds","Sit for 15 seconds while you clap your hands","Sit for 20 seconds","Sit while you move three fourths of the way around the dog to the right and return","Sit while you move three fourths of the way around the dog to the left and return","Sit while you disappear from view for 10 seconds and return","Sit while you circle the dog and return","Sit while you disappear from view for 20 seconds and return","Sit while you disappear from view for 25 seconds and return","Sit for 5 seconds while you sit in a chair near the dog","Sit while you disappear from view for 10 seconds, sit in a chair for 5 seconds, and return","Sit for 10 seconds","Sit while you bend down and touch your toes","Sit while you stretch your arms","Sit while you stretch your arms and jump once","Sit while you touch your toes 5 times","Sit while you stretch your arms and jump 3 times","Sit for 15 seconds","Sit for 10 seconds","Sit for 5 seconds"],
+  10: ["Sit for 5 seconds while you clap","Sit for 10 seconds while you touch your toes","Sit for 15 seconds while you sit in a chair","Sit while you walk quickly 15 steps to the right and return","Sit while you walk quickly 15 steps to the left and return","Sit while you walk approximately 20 steps to an entrance and return","Sit while you disappear from view for 5 seconds and return","Sit while you disappear from view for 10 seconds and return","Sit while you disappear from view for 15 seconds and return","Sit for 10 seconds","Sit for 5 seconds","Sit while you walk quickly 15 steps to the right and return","Sit while you walk quickly 15 steps to the left and return","Sit while you walk approximately 20 steps to an entrance and return","Sit while you disappear from view for 5 seconds and return","Sit while you disappear from view for 10 seconds and return","Sit while you disappear from view for 15 seconds and return","Sit while you disappear from view for 5 seconds, knock softly on the wall, and return","Sit for 5 seconds","Sit while you disappear from view for 5 seconds and return","Sit while you disappear from view for 10 seconds and return","Sit while you disappear from view for 15 seconds and return","Sit while you disappear from view for 5 seconds, knock softly on the wall, and return","Sit while you disappear from view, knock quickly but softly on the wall, and return","Sit for 5 seconds","Sit while you disappear from view for 10 seconds, knock softly on the wall, and return","Sit for 10 seconds","Sit for 5 seconds"],
+  11: ["Sit for 5 seconds","Sit for 10 seconds","Sit while you disappear from view, knock quickly but softly on the wall, and return","Sit for 5 seconds","Sit while you disappear from view for 10 seconds, knock softly on the wall, and return","Sit for 30 seconds","Sit while you disappear from view, ring the doorbell, and immediately return","Sit while you disappear from view, ring the doorbell, wait 2 seconds, and return","Sit for 30 seconds","Sit while you disappear from view, ring the doorbell, and immediately return","Sit while you disappear from view, ring the doorbell, wait 5 seconds, and return","Sit for 30 seconds","Sit while you disappear from view, ring the doorbell, and immediately return","Sit while you disappear from view, ring the doorbell, wait 10 seconds, and return","Sit for 5 seconds while you jog around the dog","Sit while you walk around the dog","Sit while you jog around the dog","Sit while you jog around the dog, clapping your hands","Sit while you jog twice around the dog","Sit for 10 seconds","Sit for 15 seconds while you clap your hands","Sit for 20 seconds","Sit while you move three fourths of the way around the dog to the right and return","Sit while you move three fourths of the way around the dog to the left and return","Sit while you disappear from view for 10 seconds and return","Sit while you circle the dog and return","Sit for 10 seconds","Sit for 5 seconds"],
+  12: ["Sit for 10 seconds","Sit for 5 seconds while you clap your hands","Sit for 15 seconds","Sit for 20 seconds while you hum","Sit while you disappear from view for 20 seconds and return","Sit while you disappear from view for 25 seconds and return","Sit for 5 seconds while you sit in a chair near the dog","Sit while you disappear from view for 10 seconds, sit in a chair for 5 seconds, and return","Sit for 15 seconds","Sit for 20 seconds while you hum","Sit while you disappear from view for 20 seconds and return","Sit while you disappear from view for 25 seconds and return","Sit while you move three fourths of the way around the dog to the right and return","Sit while you move three fourths of the way around the dog to the left and return","Sit while you disappear from view for 10 seconds and return","Sit while you circle the dog and return","Sit for 10 seconds","Sit while you disappear from view, knock quickly but softly on the wall, and return","Sit for 5 seconds","Sit while you disappear from view for 10 seconds, knock softly on the wall, and return","Sit for 30 seconds","Sit while you disappear from view, ring the doorbell, and immediately return","Sit while you disappear from view, ring the doorbell, wait 2 seconds, and return","Sit for 30 seconds","Sit while you disappear from view, say \"hello,\" and return","Sit while you disappear from view, say \"hello,\" wait 3 seconds, and return","Sit for 10 seconds","Sit for 5 seconds"],
+  13: ["Sit for 5 seconds","Sit for 15 seconds while you hum","Sit for 15 seconds while you clap your hands and hum","Sit while you disappear from view for 20 seconds and return","Sit while you disappear from view for 25 seconds and return","Sit for 5 seconds while you sit in a chair near the dog","Sit while you disappear from view for 10 seconds, sit in a chair for 5 seconds, and return","Sit for 5 seconds","Sit for 10 seconds","Sit while you disappear from view, knock quickly but softly on the wall, and return","Sit for 5 seconds","Sit while you disappear from view for 10 seconds, knock softly on the wall, and return","Sit for 30 seconds","Sit while you disappear from view, ring the doorbell, and immediately return","Sit while you disappear from view, ring the doorbell, wait 2 seconds, and return","Sit for 30 seconds","Sit while you disappear from view, say \"hello,\" wait 5 seconds, and return","Sit while you disappear from view, knock or ring the doorbell, say \"hello,\" wait 5 seconds, and return","Sit for 30 seconds","Sit while you disappear from view, say \"hello,\" wait 5 seconds, and return","Sit while you disappear from view, knock or ring the doorbell, say \"hello,\" wait 5 seconds, and return","Sit for 20 seconds while you hum","Sit for 15 seconds while you clap your hands","Sit for 5 seconds","Sit while you jog around the dog","Sit for 10 seconds while you clap your hands and hum","Sit for 5 seconds while you jog in place","Sit while you jog around the dog, humming"],
+  14: ["Sit for 10 seconds","Sit for 10 seconds","Sit for 5 seconds while you clap your hands and hum","Sit while you run around the dog","Sit while you walk back and forth to the door","Sit while you leave the room, quickly knock or ring the doorbell, and return","Sit for 5 seconds","Sit for 10 seconds","Sit for 10 seconds","Sit for 5 seconds while you clap your hands and hum","Sit while you run around the dog","Sit while you walk back and forth to the door","Sit while you leave the room, quickly knock or ring the doorbell, and return","Sit for 5 seconds","Sit for 10 seconds","Sit while you disappear from view for 10 seconds, knock softly on the wall, and return","Sit for 30 seconds","Sit while you disappear from view, ring the doorbell, and immediately return","Sit while you disappear from view, ring the doorbell, wait 2 seconds, and return","Sit for 30 seconds","Sit while you disappear from view, say \"hello,\" wait 5 seconds, and return","Sit while you disappear from view, knock or ring the doorbell, say \"hello,\" wait 10 seconds, and return","Sit for 30 seconds","Sit while you disappear from view, say \"hello,\" wait 10 seconds, and return","Sit while you disappear from view, knock or ring the doorbell, say \"hello,\" wait 10 seconds, and return","Sit for 20 seconds while you hum","Sit for 20 seconds","Sit for 5 seconds"],
+  15: ["Sit for 10 seconds","Sit for 5 seconds","Sit for 15 seconds while you clap your hands and hum","Sit while you disappear from view, knock or ring the doorbell, say \"hello,\" talk for 10 seconds, and return","Sit for 20 seconds while you hum","Sit while you disappear from view, say \"hello,\" invite the imaginary person in, wait 5 seconds, and return","Sit for 10 seconds","Sit for 5 seconds","Sit while you disappear from view, say \"hello,\" invite the imaginary person in, wait 10 seconds, and return","Sit while you disappear from view, say \"hello,\" talk (as if to someone) for 5 seconds, and return","Sit for 5 seconds while you clap your hands and hum","Sit while you run around the dog","Sit while you walk back and forth to the door","Sit while you leave the room, quickly knock or ring the doorbell, and return","Sit for 5 seconds","Sit while you leave the room, knock or ring the doorbell for 3 seconds, and return","Sit while you leave the room and knock or ring the doorbell for 5 seconds","Sit while you leave the room and talk for 3 seconds to people who are not there","Sit while you leave the room and talk for 5 seconds to people who are not there","Sit while you leave the room and talk for 10 seconds to people who are not there","Sit while you run around the dog","Sit for 10 seconds while you sit in a chair","Sit for 30 seconds while you sit in a chair","Sit for 15 seconds while you clap your hands and jog","Sit for 5 seconds"]
+};
+
+// Extract seconds from task text
+function extractSeconds(text) {
+  const patterns = [
+    /for (\d+) seconds/i,
+    /wait (\d+) seconds/i,
+    /(\d+) seconds/i,
+  ];
+  for (const p of patterns) {
+    const m = text.match(p);
+    if (m) return parseInt(m[1]);
+  }
+  return null;
+}
+
+let currentDay = null;
+let currentTask = 0;
+let timerInterval = null;
+let timerSeconds = 0;
+let timerTotal = 0;
+let timerRunning = false;
+
+function buildDayGrid() {
+  const grid = document.getElementById('dayGrid');
+  for (let d = 1; d <= 15; d++) {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn';
+    btn.textContent = d;
+    btn.onclick = () => selectDay(d);
+    btn.id = `dayBtn${d}`;
+    grid.appendChild(btn);
+  }
+}
+
+function selectDay(d) {
+  currentDay = d;
+  currentTask = 0;
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`dayBtn${d}`).classList.add('active');
+  document.getElementById('mainCard').classList.add('visible');
+  renderTask();
+}
+
+function renderTask() {
+  const tasks = DAYS[currentDay];
+  const card = document.getElementById('mainCard');
+  const banner = document.getElementById('completeBanner');
+  const navArea = document.getElementById('navArea');
+
+  clearTimer();
+
+  if (currentTask >= tasks.length) {
+    // Show complete
+    document.getElementById('taskNumber').textContent = '';
+    document.getElementById('taskText').textContent = '';
+    document.getElementById('timerWrap').style.display = 'none';
+    navArea.style.display = 'none';
+    banner.style.display = 'block';
+    return;
+  }
+
+  banner.style.display = 'none';
+  navArea.style.display = 'flex';
+
+  const text = tasks[currentTask];
+  document.getElementById('taskNumber').textContent = `Task ${currentTask + 1} of ${tasks.length}`;
+  document.getElementById('taskText').textContent = text;
+
+  // Progress
+  const pct = (currentTask / tasks.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${currentTask}/${tasks.length}`;
+
+  // Back button
+  document.getElementById('backBtn').disabled = currentTask === 0;
+
+  // Timer
+  const secs = extractSeconds(text);
+  if (secs) {
+    timerTotal = secs;
+    timerSeconds = secs;
+    document.getElementById('timerWrap').style.display = 'flex';
+    updateTimerDisplay();
+    document.getElementById('timerDisplay').className = 'timer-display';
+    startTimer();
+  } else {
+    document.getElementById('timerWrap').style.display = 'none';
+  }
+}
+
+function nextTask() {
+  currentTask++;
+  renderTask();
+}
+
+function prevTask() {
+  if (currentTask > 0) { currentTask--; renderTask(); }
+}
+
+function restartDay() {
+  currentTask = 0;
+  renderTask();
+}
+
+// Timer
+function clearTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerRunning = false;
+}
+
+function startTimer() {
+  if (timerRunning) {
+    // Pause
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+    document.getElementById('timerStartBtn').textContent = 'Resume';
+    return;
+  }
+  if (timerSeconds <= 0) { resetTimer(); }
+  timerRunning = true;
+  document.getElementById('timerStartBtn').textContent = 'Pause';
+  document.getElementById('timerDisplay').className = 'timer-display running';
+
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerDisplay();
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+      document.getElementById('timerDisplay').className = 'timer-display done';
+      document.getElementById('timerStartBtn').textContent = 'Done ✓';
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearTimer();
+  timerSeconds = timerTotal;
+  updateTimerDisplay();
+  document.getElementById('timerStartBtn').textContent = 'Start';
+  document.getElementById('timerDisplay').className = 'timer-display';
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  document.getElementById('timerDisplay').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+buildDayGrid();
+</script>
+</body>
+</html>
